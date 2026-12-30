@@ -159,7 +159,7 @@ O modelo atual `gemini-3.5-flash-lite` tem quota gratuita disponível para prot�
 1. Executa **`testar`**: processa os emails etiquetados, calcula percursos MVV, consulta páginas e cria uma pré-visualização privada no Google Drive.
 2. Abre a pré-visualização HTML no teu navegador e verifica os resultados. Os tempos de trajeto MVV aparecem destacados em cada cartão.
 3. Se o Telegram estiver configurado, as casas aprovadas disparam alertas instantâneos imediatos para o teu telemóvel.
-4. Após validares, executa **`ativar`**: cria o acionador automático a cada 10 minutos para enviar notificações para **destino@example.com** e Telegram.
+4. Após validares, executa **`ativar`**: cria o acionador automático a cada 5 minutos para enviar notificações para **destino@example.com** e Telegram.
 5. Executa **`parar`** a qualquer momento para suspender o envio automático.
 
 ---
@@ -186,7 +186,7 @@ npm.cmd run test:all
 ```
 
 A suite de testes cobre:
-- **57 testes unitários** no motor de regras do Apps Script (`tests/filter.test.cjs`):
+- **61 testes unitários** no motor de regras do Apps Script (`tests/filter.test.cjs`):
   - Divisão de renda e limites por pessoa (800 € ideal, 1.000 € máximo).
   - Tipos de habitação (3 pessoas, 2 pessoas, WG com 2+ quartos livres, estúdio).
   - Reconhecimento de URLs e deduplicação (ImmoScout24, Immowelt, WG-Gesucht).
