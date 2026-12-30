@@ -39,9 +39,18 @@ test('two WG rooms rank above a studio and per-room rent is not divided', () => 
 test('expensive individual WG room rejected even in large group', () => {
   assert.equal(evaluate({kind:'shared',availableBedrooms:3,rentBasis:'person',warmRent:1100}).status,'REJECT');
 });
-test('unknown WG availability not silently rejected', () => {
+test('priority 5 (unknown WG availability or type) is rejected, priority 4 is kept', () => {
   const d = evaluate({kind:'shared',availableBedrooms:null});
-  assert.equal(d.people,null); assert.equal(d.warm,null); assert.equal(d.status,'REVIEW');
+  assert.equal(d.people,null); assert.equal(d.warm,null); assert.equal(d.priority,5); assert.equal(d.status,'REJECT');
+  assert.equal(evaluate({kind:'unknown'}).status,'REJECT');
+  assert.equal(evaluate({kind:'studio',warmRent:800,coldRent:600,totalRent:850}).status,'REVIEW');
+});
+test('already pending priority 5 listings are removed before delivery', () => {
+  const s=ctx.emptyState_(), now=new Date().toISOString();
+  s.listings.five={item:base,decision:{...evaluate({}),priority:5},delivery:'PENDING',sourceDate:now};
+  s.listings.four={item:base,decision:{...evaluate({}),priority:4},delivery:'PENDING',sourceDate:now};
+  ctx.expirePending_(s);
+  assert.equal(s.listings.five.delivery,'REJECTED'); assert.equal(s.listings.four.delivery,'PENDING');
 });
 test('unknown rent basis not assumed', () => assert.equal(evaluate({rentBasis:'unknown'}).warm,null));
 test('installed kitchen required', () => assert.equal(evaluate({kitchen:'no'}).status,'REJECT'));

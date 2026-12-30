@@ -6,6 +6,7 @@ const RENT = Object.freeze({
   earliestMove: '2027-01-01',
   idealTotalPerPerson: 800,
   maxWarmPerPerson: 1000,
+  maxPriority: 4, // 1 = best. Priority 5 (type/capacity unknown) is never sent.
   maxTransitTumMinutes: 60,
   maxTransitMarienMinutes: 45,
   tumGlobalId: 'de:09184:460',
@@ -879,6 +880,7 @@ function evaluate_(x, transit) {
     else missing.push('Confirmar pelo menos dois quartos livres ao mesmo tempo.');
   }
   if (!people) missing.push('Capacidade/tipo de alojamento por confirmar.');
+  if (priority > RENT.maxPriority) rejected.push('Prioridade ' + priority + ': tipo ou capacidade por confirmar; não é enviada.');
   const divisor = x.rentBasis === 'person' ? 1 : x.rentBasis === 'whole' ? people : null;
   const perPerson = n => n !== null && divisor ? n / divisor : null;
   const warm = perPerson(x.warmRent), total = perPerson(x.totalRent), cold = perPerson(x.coldRent);
@@ -919,6 +921,10 @@ function expirePending_(state, now) {
       record.delivery = 'REJECTED';
       record.decision.status = 'REJECT';
       record.decision.rejected.push('Exige troca de casa/contrato.');
+    } else if (record.decision.priority > RENT.maxPriority) {
+      record.delivery = 'REJECTED';
+      record.decision.status = 'REJECT';
+      record.decision.rejected.push('Prioridade ' + record.decision.priority + ': não é enviada.');
     } else if (!Number.isFinite(Date.parse(record.sourceDate)) || Date.parse(record.sourceDate) < cutoff) {
       record.delivery = 'STALE';
     }

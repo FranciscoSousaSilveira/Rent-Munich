@@ -1,5 +1,9 @@
 # Filtro de casas em Munique
 
+## Atualização de 30/12/2026: prioridade 5 já não é enviada
+
+- Só são enviadas (email e Telegram) casas com prioridade 1 a 4. A prioridade 5 significa que o tipo de casa ou o número de quartos livres não ficou confirmado; passa a ser rejeitada, incluindo as que já estavam pendentes. O limite está em `RENT.maxPriority`.
+
 ## Atualização de 23/10/2026: trocas e atraso
 
 - Exclui Tauschwohnung, Wohnungsswap, Wohnungstausch e requisitos de troca extraídos pela IA. Aplica a exclusão também a resultados antigos ainda pendentes, antes do envio.
