@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./.clasp.json)",
+      "Read(./**/*credentials*.json)",
+      "Read(./**/*secret*.json)",
+      "Read(./**/*-estado.json)"
+    ],
+    "ask": [
+      "Bash(clasp push*)",
+      "Bash(npx clasp push*)",
+      "Bash(npx clasp deploy*)"
+    ]
+  }
+}
