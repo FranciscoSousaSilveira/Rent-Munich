@@ -2,7 +2,7 @@
 
 > Automated rental hunting, AI extraction, MVV transit calculation, and instant alert system for the Munich housing market.
 
-[![Test Suite](https://img.shields.io/badge/tests-61%20passed-brightgreen.svg)]()
+[![Test Suite](https://img.shields.io/badge/tests-62%20passed-brightgreen.svg)]()
 [![Platform](https://img.shields.io/badge/platform-Google%20Apps%20Script%20%7C%20Node.js-blue.svg)]()
 [![AI](https://img.shields.io/badge/AI-Google%20Gemini-orange.svg)]()
 [![Transit](https://img.shields.io/badge/transit-MVG%20%2F%20MVV%20API-yellow.svg)]()
@@ -86,7 +86,7 @@ Finding rental housing in Munich is notoriously competitive: the best listings o
   - Discards stale alerts older than 24 hours.
 - **Instant Telegram Push Notifications**: Alerts arrive with formatted HTML summaries, commute breakdowns, key facts, and interactive inline buttons for direct access.
 - **Zero-Cloud-Cost Fallback**: Works completely within free tier limits (Gemini API Free Tier + Google Apps Script quotas). If the Obscura local bridge is offline, the system falls back gracefully to analyzing email bodies without failing.
-- **Comprehensive Test Suite**: 61 offline unit tests covering edge cases, deduplication, price splitting, transit rejection, and parsing logic.
+- **Comprehensive Test Suite**: 62 offline unit tests covering edge cases, deduplication, price splitting, transit rejection, and parsing logic.
 
 ---
 
@@ -106,7 +106,7 @@ Rent Munich/
 ├── scripts/
 │   └── scrape-munich-ad.mjs  # Standalone CLI ad scraper, evaluator, and Telegram sender
 └── tests/
-    ├── filter.test.cjs       # 61 unit tests for business logic, routing, and notifications
+    ├── filter.test.cjs       # 62 unit tests for business logic, routing, and notifications
     ├── parsers.test.cjs      # Tests for HTML/JSON-LD parsers
     └── scrape-script.test.mjs# Tests for standalone scraper CLI
 ```
@@ -127,7 +127,7 @@ Rent Munich/
 Clone the repository and run the test suite:
 
 ```powershell
-# Run the complete test suite (61 unit tests + parsers + CLI)
+# Run the complete test suite (62 unit tests + parsers + CLI)
 npm run test:all
 ```
 
@@ -154,6 +154,8 @@ npm run extractor
 |---|---|:---:|---|
 | `GEMINI_API_KEY` | Google Gemini API key from AI Studio | **Yes** | `AIzaSy...` |
 | `FREE_TIER_CONFIRMED` | Confirmation to stick to free-tier usage | **Yes** | `SIM` |
+| `ACCOUNT_EMAIL` | Gmail account that receives alerts and runs the script | **Yes** | `alerts@example.com` |
+| `RECIPIENT_EMAIL` | Where results are sent | **Yes** | `you@example.com` |
 | `EXTRACTOR_URL` | Public URL of your Obscura bridge (via tunnel) | No | `https://my-tunnel.trycloudflare.com` |
 | `EXTRACTOR_TOKEN` | Bearer token if configured in bridge | No | `secret_token` |
 | `TELEGRAM_BOT_TOKEN` | Telegram Bot API token from `@BotFather` | No | `123456:ABC-DEF...` |
@@ -216,7 +218,7 @@ node scripts/scrape-munich-ad.mjs "https://www.wg-gesucht.de/wg-zimmer-in-Muench
 The repository includes a comprehensive, 100% mocked offline test suite with no external API calls:
 
 ```powershell
-# Unit tests for Apps Script decision logic (61 tests)
+# Unit tests for Apps Script decision logic (62 tests)
 npm test
 
 # Complete test suite (unit + HTML parsers + CLI scraper)

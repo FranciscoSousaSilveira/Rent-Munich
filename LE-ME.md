@@ -12,7 +12,7 @@
 - Páginas consultadas que devolvam HTTP 404/410 são excluídas. Nem todos os portais fornecem um sinal de expiração legível e os anúncios podem expirar depois da análise.
 - Para aplicar: substituir `Code.gs` no Apps Script, guardar e executar `ativar` novamente para recriar o acionador com 5 minutos. Não executar `reanalisarComPaginas`: não é necessário apagar o histórico. Propriedades, credenciais e ligações existentes são preservadas.
 
-Programa para Google Apps Script. Conta de origem: **alertas@example.com**. Destino fixo de email: **destino@example.com**. Notificações instantâneas via **Telegram Bot**.
+Programa para Google Apps Script. Conta de origem e destino do email definidos nas Propriedades do script (`ACCOUNT_EMAIL`, `RECIPIENT_EMAIL`). Notificações instantâneas via **Telegram Bot**.
 
 **Estado: preparado localmente; pronto a instalar no Google Apps Script com suporte a Obscura, cálculo de percursos MVV e alertas Telegram.** Começa em modo de pré-visualização.
 
@@ -88,7 +88,7 @@ node scripts/scrape-munich-ad.mjs "https://www.wg-gesucht.de/wg-zimmer-in-Muench
 
 ## 2. Fazer chegar os alertas ao Gmail novo
 
-Abre as tuas pesquisas guardadas no Immowelt, ImmoScout24 e WG-Gesucht e configura a receção dos alertas no Gmail novo (**alertas@example.com**). Se não quiseres alterar o email das contas existentes, podes encaminhar apenas os alertas através de um filtro no Gmail atual para a conta nova; esse encaminhamento exige a verificação do endereço no Gmail.
+Abre as tuas pesquisas guardadas no Immowelt, ImmoScout24 e WG-Gesucht e configura a receção dos alertas no Gmail dedicado aos alertas. Se não quiseres alterar o email das contas existentes, podes encaminhar apenas os alertas através de um filtro no Gmail atual para a conta nova; esse encaminhamento exige a verificação do endereço no Gmail.
 
 Mantém pesquisas separadas, para os filtros dos sites não excluírem casas para várias pessoas:
 
@@ -130,7 +130,7 @@ O modelo atual `gemini-3.5-flash-lite` tem quota gratuita disponível para prot�
 
 ## 5. Instalar no Google Apps Script
 
-1. Com **alertas@example.com**, abre [Google Apps Script](https://script.google.com/) e cria um projeto chamado **Casas Munique**.
+1. Com a conta dedicada aos alertas, abre [Google Apps Script](https://script.google.com/) e cria um projeto chamado **Casas Munique**.
 2. Substitui o conteúdo de `Code.gs` pelo ficheiro [Code.gs](Code.gs) desta pasta.
 3. Nas definições do projeto, ativa a opção de mostrar `appsscript.json` e substitui o manifesto pelo [appsscript.json](appsscript.json) fornecido (fuso horário Europe/Berlin).
 4. Em **Propriedades do script**, adiciona:
@@ -139,6 +139,8 @@ O modelo atual `gemini-3.5-flash-lite` tem quota gratuita disponível para prot�
    |---|---|---|
    | `GEMINI_API_KEY` | A tua chave da API Gemini | Sim |
    | `FREE_TIER_CONFIRMED` | `SIM` | Sim |
+   | `ACCOUNT_EMAIL` | Gmail que recebe os alertas e corre o script | Sim |
+   | `RECIPIENT_EMAIL` | Email que recebe os resultados | Sim |
    | `EXTRACTOR_URL` | URL público do teu bridge Obscura (ex: `https://meu-tunel.trycloudflare.com`) | Opcional |
    | `EXTRACTOR_TOKEN` | Token de autenticação se configurado no bridge | Opcional |
    | `TELEGRAM_BOT_TOKEN` | Token do bot do Telegram gerado pelo `@BotFather` | Opcional |
@@ -159,7 +161,7 @@ O modelo atual `gemini-3.5-flash-lite` tem quota gratuita disponível para prot�
 1. Executa **`testar`**: processa os emails etiquetados, calcula percursos MVV, consulta páginas e cria uma pré-visualização privada no Google Drive.
 2. Abre a pré-visualização HTML no teu navegador e verifica os resultados. Os tempos de trajeto MVV aparecem destacados em cada cartão.
 3. Se o Telegram estiver configurado, as casas aprovadas disparam alertas instantâneos imediatos para o teu telemóvel.
-4. Após validares, executa **`ativar`**: cria o acionador automático a cada 5 minutos para enviar notificações para **destino@example.com** e Telegram.
+4. Após validares, executa **`ativar`**: cria o acionador automático a cada 5 minutos para enviar notificações para o `RECIPIENT_EMAIL` e Telegram.
 5. Executa **`parar`** a qualquer momento para suspender o envio automático.
 
 ---
@@ -186,7 +188,7 @@ npm.cmd run test:all
 ```
 
 A suite de testes cobre:
-- **61 testes unitários** no motor de regras do Apps Script (`tests/filter.test.cjs`):
+- **62 testes unitários** no motor de regras do Apps Script (`tests/filter.test.cjs`):
   - Divisão de renda e limites por pessoa (800 € ideal, 1.000 € máximo).
   - Tipos de habitação (3 pessoas, 2 pessoas, WG com 2+ quartos livres, estúdio).
   - Reconhecimento de URLs e deduplicação (ImmoScout24, Immowelt, WG-Gesucht).

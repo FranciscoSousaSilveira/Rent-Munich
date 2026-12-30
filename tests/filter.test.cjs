@@ -9,6 +9,9 @@ const base = {title:'Apartamento', location:'Schwabing', linkIndex:-1, kind:'ent
   rentBasis:'whole', kitchen:'yes', furnished:'yes', longTerm:'yes', anmeldung:'yes',
   wgAllowed:'yes', moveIn:'2027-01-01', latestMoveIn:'', evidence:'Apartamento', notes:''};
 let count = 0;
+const emails = {ACCOUNT_EMAIL:'alertas@example.com', RECIPIENT_EMAIL:'destino@example.com'};
+const properties = {getScriptProperties: () => ({getProperty: k => emails[k] || null})};
+ctx.PropertiesService = properties;
 function test(name, fn) { fn(); count++; console.log('OK ' + name); }
 function evaluate(values) { return ctx.evaluate_({...base, ...values}); }
 
@@ -469,6 +472,7 @@ test('pending swaps and alerts older than 24h are removed before delivery', () =
   assert.equal(s.listings.swap.delivery,'REJECTED');assert.equal(s.listings.old.delivery,'STALE');assert.equal(s.listings.fresh.delivery,'PENDING');
 });
 test('queue selects newest messages across threads and ignores old thread members', () => {
+  ctx.PropertiesService = properties;
   const now=Date.now();
   const msg=(id,hours)=>({getId:()=>id,getDate:()=>new Date(now-hours*3600000),getFrom:()=> 'webmaster@wg-gesucht.de',getSubject:()=>id,getPlainBody:()=>id,getBody:()=>id});
   ctx.GmailApp={search:(q,offset)=>{assert.ok(q.includes('after:'));assert.equal(offset,0);return [
@@ -476,5 +480,10 @@ test('queue selects newest messages across threads and ignores old thread member
     {getMessages:()=>[msg('recent',1),msg('older',8)]}];}};
   const s=ctx.emptyState_();s.cursor=300;
   assert.equal(ctx.nextEmails_(s).map(x=>x.id).join(','),'newest,recent,middle');
+});
+test('missing email property stops instead of sending somewhere else', () => {
+  ctx.PropertiesService = {getScriptProperties: () => ({getProperty: () => null})};
+  assert.throws(() => vm.runInContext('RENT.recipient', ctx), /RECIPIENT_EMAIL/);
+  ctx.PropertiesService = properties;
 });
 console.log('\n' + count + ' tests passed. No Google services contacted.');

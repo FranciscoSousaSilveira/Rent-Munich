@@ -1,7 +1,8 @@
 /* Munich Rent — Google Apps Script V8. No dependencies; starts in preview mode. */
 const RENT = Object.freeze({
-  account: 'alertas@example.com',
-  recipient: 'destino@example.com',
+  // Email addresses live in Script Properties, never in the repository.
+  get account() { return email_('ACCOUNT_EMAIL'); },
+  get recipient() { return email_('RECIPIENT_EMAIL'); },
   label: 'Rent/Alertas',
   earliestMove: '2027-01-01',
   idealTotalPerPerson: 800,
@@ -19,6 +20,12 @@ const RENT = Object.freeze({
   intervalMinutes: 5,
   maxAlertAgeHours: 24
 });
+
+function email_(name) {
+  const value = String(PropertiesService.getScriptProperties().getProperty(name) || '').trim().toLowerCase();
+  if (!value) throw new Error('Falta ' + name + ' nas Propriedades do script.');
+  return value;
+}
 
 function preparar() {
   assertAccount_();
